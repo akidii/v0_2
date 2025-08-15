@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
@@ -14,6 +15,7 @@ interface PuzzlePiece {
 }
 
 export default function PixelGameHomePage() {
+  const router = useRouter()
   const [puzzlePieces, setPuzzlePieces] = useState<PuzzlePiece[]>([
     {
       id: "0",
@@ -58,6 +60,12 @@ export default function PixelGameHomePage() {
   const [score, setScore] = useState(0)
 
   const handlePieceClick = (id: string) => {
+    const piece = puzzlePieces.find(p => p.id === id)
+    if (piece) {
+      // Navigate to the corresponding page
+      router.push(`/${piece.page}`)
+    }
+    
     setPuzzlePieces((prev) => prev.map((piece) => (piece.id === id ? { ...piece, completed: true } : piece)))
     setScore((prev) => prev + 100)
 
