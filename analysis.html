@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>洞察分析中心 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #fde047;
+        }
+        
+        .title {
+            color: white;
+            text-align: center;
+        }
+        
+        .insights-stat {
+            color: #fde047;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .main-title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .analysis-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .analysis-item {
+            width: 100%;
+            background: linear-gradient(to right, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8));
+            border: 2px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .analysis-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-title {
+            font-weight: bold;
+        }
+        
+        .item-percentage {
+            font-size: 0.875rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            background: #374151;
+            border-radius: 9999px;
+            height: 0.75rem;
+        }
+        
+        .progress-fill {
+            height: 0.75rem;
+            border-radius: 9999px;
+            transition: width 0.5s;
+        }
+        
+        .progress-purple {
+            background: #a855f7;
+        }
+        
+        .progress-pink {
+            background: #ec4899;
+        }
+        
+        .progress-indigo {
+            background: #6366f1;
+        }
+        
+        .progress-violet {
+            background: #8b5cf6;
+        }
+        
+        .discoveries-section {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.8), rgba(236, 72, 153, 0.8));
+            border: 2px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .discoveries-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: white;
+        }
+        
+        .discovery-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .discovery-title {
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .discovery-text {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .depth-section {
+            background: linear-gradient(to right, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8));
+            border: 2px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .depth-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .depth-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .depth-levels {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .depth-level {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.25rem;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+        
+        .depth-level.active {
+            background: #fde047;
+            color: black;
+        }
+        
+        .depth-level.inactive {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .depth-info {
+            color: white;
+        }
+        
+        .depth-current {
+            font-weight: bold;
+        }
+        
+        .depth-next {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .insights-counter {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #fde047;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .insights-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fde047;
+        }
+        
+        .insights-label {
+            font-size: 0.875rem;
+        }
+        
+        .insights-sublabel {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+        
+        .discovery-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: #fde047;
+            color: black;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 4px solid black;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="title">
+            <div>洞察分析中心</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">DEPTH LEVEL <span id="depth-level">1</span></div>
+        </div>
+        <div class="insights-stat">🔍 洞察: <span id="insights">0</span></div>
+    </div>
+
+    <div id="discovery-popup" class="discovery-popup hidden">
+        <div>🔍 新洞察发现！+15 分析点</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="main-title">🔍 洞察分析能力</h1>
+
+            <div class="content-grid">
+                <div class="analysis-section">
+                    <h3 class="section-title">分析进度</h3>
+                    
+                    <div class="analysis-item" onclick="handleAnalysisClick()">
+                        <div class="item-header">
+                            <span class="item-title">市场调研</span>
+                            <span class="item-percentage">85%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-purple" style="width: 85%"></div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-item" onclick="handleAnalysisClick()">
+                        <div class="item-header">
+                            <span class="item-title">用户画像</span>
+                            <span class="item-percentage">92%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-pink" style="width: 92%"></div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-item" onclick="handleAnalysisClick()">
+                        <div class="item-header">
+                            <span class="item-title">竞品分析</span>
+                            <span class="item-percentage">78%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-indigo" style="width: 78%"></div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-item" onclick="handleAnalysisClick()">
+                        <div class="item-header">
+                            <span class="item-title">SWOT分析</span>
+                            <span class="item-percentage">88%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-violet" style="width: 88%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="discoveries-section">
+                    <h3 class="section-title">核心发现</h3>
+                    <div class="discoveries-grid">
+                        <div class="discovery-item">
+                            <div class="discovery-title">市场机会</div>
+                            <div class="discovery-text">AI深度用户约1.5亿，长对话需求年增长40%</div>
+                        </div>
+                        <div class="discovery-item">
+                            <div class="discovery-title">用户痛点</div>
+                            <div class="discovery-text">平均每次查找耗时1-3分钟，思路频繁中断</div>
+                        </div>
+                        <div class="discovery-item">
+                            <div class="discovery-title">竞争优势</div>
+                            <div class="discovery-text">跨平台适配，轻量专注，体验优于竞品</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="depth-section">
+                <h3 class="depth-title">分析深度等级</h3>
+                <div class="depth-content">
+                    <div class="depth-levels">
+                        <div class="depth-level active">1</div>
+                        <div class="depth-level inactive">2</div>
+                        <div class="depth-level inactive">3</div>
+                        <div class="depth-level inactive">4</div>
+                        <div class="depth-level inactive">5</div>
+                    </div>
+                    <div class="depth-info">
+                        <div class="depth-current">当前深度: Level <span id="current-depth">1</span></div>
+                        <div class="depth-next">还需 <span id="next-requirement">50</span> 洞察点升级</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insights-counter">
+                <div class="insights-value" id="total-insights">0</div>
+                <div class="insights-label">累计洞察点数</div>
+                <div class="insights-sublabel">持续深度分析中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let insights = 0;
+        let depth = 1;
+
+        function updateStats() {
+            insights += 3;
+            
+            // 检查是否需要升级深度
+            if (insights >= depth * 50 && depth < 5) {
+                depth += 1;
+                updateDepthDisplay();
+            }
+            
+            document.getElementById('insights').textContent = insights;
+            document.getElementById('total-insights').textContent = insights;
+            document.getElementById('depth-level').textContent = depth;
+        }
+
+        function updateDepthDisplay() {
+            document.getElementById('current-depth').textContent = depth;
+            
+            // 更新深度等级显示
+            const levels = document.querySelectorAll('.depth-level');
+            levels.forEach((level, index) => {
+                if (index < depth) {
+                    level.classList.remove('inactive');
+                    level.classList.add('active');
+                } else {
+                    level.classList.remove('active');
+                    level.classList.add('inactive');
+                }
+            });
+            
+            // 更新下一级要求
+            const nextReq = document.getElementById('next-requirement');
+            if (depth >= 5) {
+                nextReq.parentElement.textContent = '已达到最高分析深度！';
+            } else {
+                nextReq.textContent = (depth + 1) * 50 - insights;
+            }
+        }
+
+        function handleAnalysisClick() {
+            insights += 15;
+            
+            // 检查是否需要升级深度
+            if (insights >= depth * 50 && depth < 5) {
+                depth += 1;
+                updateDepthDisplay();
+            }
+            
+            document.getElementById('insights').textContent = insights;
+            document.getElementById('total-insights').textContent = insights;
+            document.getElementById('depth-level').textContent = depth;
+            
+            showDiscovery();
+        }
+
+        function showDiscovery() {
+            const popup = document.getElementById('discovery-popup');
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 自动更新洞察点数
+        setInterval(updateStats, 2500);
+    </script>
+</body>
+</html>

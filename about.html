@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #9b59b6, #e91e63, #ff9800);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            background: rgba(0,0,0,0.8);
+            border: 4px solid #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+        }
+        
+        .back-button {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        
+        .back-button:hover {
+            color: #feca57;
+        }
+        
+        .header-title {
+            text-align: center;
+        }
+        
+        .score-display {
+            color: #feca57;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0,0,0,0.8);
+            border: 4px solid #fff;
+            border-radius: 8px;
+            padding: 2rem;
+            color: #fff;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .info-card {
+            background: rgba(147, 89, 182, 0.8);
+            border: 2px solid #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .info-card h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+        
+        .info-card .info-item {
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+        
+        .skill-button {
+            width: 100%;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #fff;
+            padding: 0.75rem;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 0.75rem;
+            font-family: inherit;
+        }
+        
+        .skill-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .project-card {
+            background: rgba(0,0,0,0.4);
+            padding: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 0.75rem;
+        }
+        
+        .project-title {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .project-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 0.25rem;
+        }
+        
+        .project-tech {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+        
+        .quote-card {
+            background: linear-gradient(135deg, rgba(147, 89, 182, 0.8), rgba(233, 30, 99, 0.8));
+            border: 2px solid #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .quote-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #fff;
+        }
+        
+        .status-card {
+            background: rgba(0,0,0,0.6);
+            border: 2px solid #feca57;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            color: #feca57;
+        }
+        
+        .achievement-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #feca57;
+            color: #000;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 4px solid #000;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            z-index: 20;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            40% { transform: translate(-50%, -50%) translateY(-10px); }
+            60% { transform: translate(-50%, -50%) translateY(-5px); }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-button">← 返回主页</a>
+        <div class="header-title">
+            <div>个人档案系统</div>
+            <div style="font-size: 0.8rem; opacity: 0.8;">LEVEL <span id="level">1</span></div>
+        </div>
+        <div class="score-display">经验值: <span id="score">0</span></div>
+    </div>
+
+    <div class="achievement-popup" id="achievementPopup">
+        🎉 升级成功！
+        <div style="font-size: 0.9rem; margin-top: 0.5rem;">解锁新技能树！</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="page-title">👤 关于我</h1>
+
+            <div class="content-grid">
+                <div class="info-card">
+                    <h3>基本信息</h3>
+                    <div class="info-item">🎓 通信工程专业大三学生</div>
+                    <div class="info-item">💻 产品思维 + 技术实现</div>
+                    <div class="info-item">🎯 用户体验导向</div>
+                    <div class="info-item">🚀 持续学习新技术</div>
+                </div>
+
+                <div class="info-card">
+                    <h3>核心特点</h3>
+                    <button class="skill-button" onclick="handleSkillClick()">⭐ 技术热情</button>
+                    <button class="skill-button" onclick="handleSkillClick()">⭐ 用户导向</button>
+                    <button class="skill-button" onclick="handleSkillClick()">⭐ 团队协作</button>
+                    <button class="skill-button" onclick="handleSkillClick()">⭐ 创新思维</button>
+                </div>
+
+                <div class="info-card">
+                    <h3>项目经验</h3>
+                    <div class="project-card">
+                        <div class="project-title">AI对话辅助插件</div>
+                        <div class="project-desc">产品经理培训项目</div>
+                        <div class="project-tech">技术实现 + 商业价值</div>
+                    </div>
+                </div>
+
+                <div class="quote-card">
+                    <h3>个人理念</h3>
+                    <div class="quote-text">
+                        "我相信技术能够改变世界，而我有幸成为这个变革的参与者。
+                        我期待与更多优秀的人一起，创造更美好的数字世界。"
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <div class="status-card">
+                    <div style="font-size: 0.9rem;">当前状态</div>
+                    <div style="font-weight: bold;">🔥 持续成长中</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let level = 1;
+        let showAchievement = false;
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score').textContent = score;
+            
+            if (score > 50 && level < 2 && !showAchievement) {
+                showAchievement = true;
+                level = 2;
+                document.getElementById('level').textContent = level;
+                
+                const popup = document.getElementById('achievementPopup');
+                popup.style.display = 'block';
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function handleSkillClick() {
+            updateScore(10);
+        }
+
+        // Auto increment score
+        setInterval(() => {
+            updateScore(1);
+        }, 2000);
+    </script>
+</body>
+</html>

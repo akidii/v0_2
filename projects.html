@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目作品 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #3498db, #00bcd4, #4caf50);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .back-button {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+        
+        .score-display {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .main-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .project-card {
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        
+        .project-card:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.25);
+        }
+        
+        .project-card.expanded {
+            background: rgba(255,255,255,0.3);
+            border-color: #feca57;
+            box-shadow: 0 0 20px rgba(255,255,0,0.5);
+            grid-column: 1 / -1;
+        }
+        
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .project-icon {
+            font-size: 2.5rem;
+            animation: bounce 2s infinite;
+        }
+        
+        .project-info {
+            flex: 1;
+        }
+        
+        .project-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .project-title {
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .project-category {
+            font-size: 0.8rem;
+            background: #feca57;
+            color: #3498db;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .project-status {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: #4caf50;
+            color: #fff;
+        }
+        
+        .status-progress {
+            background: #ff9800;
+            color: #fff;
+        }
+        
+        .project-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 0.75rem;
+        }
+        
+        .project-exp {
+            color: #feca57;
+            font-weight: bold;
+        }
+        
+        .project-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,255,255,0.2);
+            animation: slideInFromTop 0.3s ease-out;
+        }
+        
+        .project-details-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+            margin-bottom: 1rem;
+        }
+        
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .tech-tag {
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        
+        .check-mark {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #feca57;
+            color: #3498db;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            animation: bounce 1s infinite;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #fff;
+        }
+        
+        .floating-decoration {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes slideInFromTop {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .header-content { flex-direction: column; gap: 1rem; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .stats { flex-direction: column; align-items: center; }
+            .project-title-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-decoration" style="top: 5rem; left: 2.5rem;">🚀</div>
+    <div class="floating-decoration" style="top: 10rem; right: 5rem;">💻</div>
+    <div class="floating-decoration" style="bottom: 5rem; left: 5rem; animation-duration: 6s;">⚙️</div>
+    <div class="floating-decoration" style="bottom: 10rem; right: 2.5rem; animation-delay: 2s;">🎯</div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <a href="index.html" class="back-button">← 返回主页</a>
+                <div class="score-display">🏆 项目积分: <span id="score">0</span> | 经验值: <span id="experiencePoints">0</span></div>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h1 class="main-title">🎯 项目作品</h1>
+            <div class="subtitle">
+                点击项目卡片解锁详情，获得经验值奖励！
+            </div>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid">
+            <div class="project-card" data-project="ai-analysis" data-exp="150">
+                <div class="project-header">
+                    <span class="project-icon">🤖</span>
+                    <div class="project-info">
+                        <div class="project-title-row">
+                            <div class="project-title">AI产品体验报告</div>
+                            <span class="project-category">产品分析</span>
+                            <span class="project-status status-completed">已完成</span>
+                        </div>
+                        <div class="project-description">深度分析秘塔AI「今天学点啥」产品</div>
+                        <div class="project-exp">+150 EXP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-card" data-project="dev-tools" data-exp="120">
+                <div class="project-header">
+                    <span class="project-icon">🛠️</span>
+                    <div class="project-info">
+                        <div class="project-title-row">
+                            <div class="project-title">开发工具对比分析</div>
+                            <span class="project-category">技术研究</span>
+                            <span class="project-status status-progress">进行中</span>
+                        </div>
+                        <div class="project-description">flowith、v0、cursor三款工具深度对比</div>
+                        <div class="project-exp">+120 EXP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-card" data-project="vibe-project" data-exp="200">
+                <div class="project-header">
+                    <span class="project-icon">🎨</span>
+                    <div class="project-info">
+                        <div class="project-title-row">
+                            <div class="project-title">Vibe个人网站项目</div>
+                            <span class="project-category">实战项目</span>
+                            <span class="project-status status-completed">已完成</span>
+                        </div>
+                        <div class="project-description">使用多种AI工具构建的个人展示网站</div>
+                        <div class="project-exp">+200 EXP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-card" data-project="pixel-game" data-exp="180">
+                <div class="project-header">
+                    <span class="project-icon">🎮</span>
+                    <div class="project-info">
+                        <div class="project-title-row">
+                            <div class="project-title">像素游戏风格改造</div>
+                            <span class="project-category">设计实践</span>
+                            <span class="project-status status-progress">进行中</span>
+                        </div>
+                        <div class="project-description">将传统网站改造为像素游戏风格</div>
+                        <div class="project-exp">+180 EXP</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span>已探索: <strong id="exploredCount">0</strong>/4</span>
+            </div>
+            <div class="stat-item">
+                <span>当前项目: <strong id="currentProject">未选择</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let experiencePoints = 0;
+        let expandedProject = null;
+
+        const projectDetails = {
+            'ai-analysis': {
+                details: '从6个维度拆解AI教育产品：产品定位、技术实现、用户体验、交互设计、PMF分析、社会价值。通过实际试用三类素材（学术论文、课件、小说），评估AI将文本转化为个性化课程的效果。',
+                tech: ['AI分析', '产品思维', '用户体验']
+            },
+            'dev-tools': {
+                details: '从输出效果、体验差异、场景适配三个维度对比分析开发工具。flowith适合个性化场景，v0适合快速标准化开发，cursor适合深度代码控制。揭示现代开发中「快速落地」与「个性表达」的博弈。',
+                tech: ['工具评测', '开发效率', '技术选型']
+            },
+            'vibe-project': {
+                details: '结合flowith的创新设计、v0的快速开发、cursor的精准代码实现，打造具有个人特色的展示网站。项目涵盖UI设计、交互体验、响应式布局等多个方面。',
+                tech: ['前端开发', 'UI设计', '响应式']
+            },
+            'pixel-game': {
+                details: '运用像素艺术设计理念，采用鲜艳的红黄配色方案，添加游戏化交互元素、动画效果和得分系统，营造复古游戏氛围。包含完整的视觉设计系统和交互反馈机制。',
+                tech: ['像素艺术', '游戏化设计', 'CSS动画']
+            }
+        };
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score').textContent = score;
+        }
+
+        function updateExperience(exp) {
+            experiencePoints += exp;
+            document.getElementById('experiencePoints').textContent = experiencePoints;
+        }
+
+        function updateStats() {
+            const exploredCount = document.querySelectorAll('.project-card.expanded').length;
+            document.getElementById('exploredCount').textContent = exploredCount;
+            
+            if (expandedProject) {
+                const projectTitle = document.querySelector(`[data-project="${expandedProject}"] .project-title`).textContent;
+                document.getElementById('currentProject').textContent = projectTitle;
+            } else {
+                document.getElementById('currentProject').textContent = '未选择';
+            }
+        }
+
+        // Add click handlers to project cards
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const projectId = this.dataset.project;
+                const exp = parseInt(this.dataset.exp);
+                
+                if (expandedProject !== projectId) {
+                    // Collapse other cards
+                    document.querySelectorAll('.project-card').forEach(c => {
+                        c.classList.remove('expanded');
+                        const existingDetails = c.querySelector('.project-details');
+                        if (existingDetails) {
+                            existingDetails.remove();
+                        }
+                        const existingCheckMark = c.querySelector('.check-mark');
+                        if (existingCheckMark) {
+                            existingCheckMark.remove();
+                        }
+                    });
+                    
+                    // Expand current card
+                    expandedProject = projectId;
+                    this.classList.add('expanded');
+                    this.innerHTML += '<div class="check-mark">✓</div>';
+                    
+                    // Add details
+                    const details = projectDetails[projectId];
+                    const detailsHTML = `
+                        <div class="project-details">
+                            <div class="project-details-text">${details.details}</div>
+                            <div class="tech-tags">
+                                ${details.tech.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    this.innerHTML += detailsHTML;
+                    
+                    updateScore(100);
+                    updateExperience(exp);
+                    updateStats();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

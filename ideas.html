@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创意工坊 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #10b981, #14b8a6, #06b6d4);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #fde047;
+        }
+        
+        .title {
+            color: white;
+            text-align: center;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .stat {
+            font-weight: bold;
+        }
+        
+        .ideas-stat {
+            color: #93c5fd;
+        }
+        
+        .energy-stat {
+            color: #86efac;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .main-title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .category-card {
+            border: 4px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .category-innovation {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.8), rgba(20, 184, 166, 0.8));
+        }
+        
+        .category-tech {
+            background: linear-gradient(135deg, rgba(101, 163, 13, 0.8), rgba(34, 197, 94, 0.8));
+        }
+        
+        .category-business {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.8), rgba(251, 146, 60, 0.8));
+        }
+        
+        .category-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .idea-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .idea-item {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            color: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .idea-item:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .idea-item:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .analysis-section {
+            background: linear-gradient(to right, rgba(5, 150, 105, 0.8), rgba(20, 184, 166, 0.8));
+            border: 2px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .analysis-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .analysis-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .analysis-item h4 {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .analysis-item ul {
+            color: white;
+            font-size: 0.875rem;
+            list-style: none;
+            padding: 0;
+        }
+        
+        .analysis-item li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .energy-bar {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #fde047;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .energy-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        .energy-label {
+            font-size: 0.875rem;
+        }
+        
+        .energy-progress {
+            width: 16rem;
+            background: #374151;
+            border-radius: 9999px;
+            height: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .energy-fill {
+            background: linear-gradient(to right, #34d399, #3b82f6);
+            height: 1rem;
+            border-radius: 9999px;
+            transition: width 0.5s;
+        }
+        
+        .energy-stats {
+            text-align: right;
+        }
+        
+        .total-ideas {
+            color: #fde047;
+            font-weight: bold;
+        }
+        
+        .inspiration-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: #fde047;
+            color: black;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 4px solid black;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            font-weight: bold;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="title">
+            <div>创意工坊</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">IDEA FACTORY</div>
+        </div>
+        <div class="stats">
+            <div class="stat ideas-stat">💡 创意: <span id="ideas">0</span></div>
+            <div class="stat energy-stat">⚡ 能量: <span id="energy">100</span>%</div>
+        </div>
+    </div>
+
+    <div id="inspiration-popup" class="inspiration-popup hidden">
+        <div>💡 灵感迸发！+5 创意点</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="main-title">💭 产品分析</h1>
+
+            <div class="categories-grid">
+                <div class="category-card category-innovation">
+                    <h3 class="category-title">产品创新</h3>
+                    <div class="idea-items">
+                        <button class="idea-item" onclick="handleIdeaClick()">AI对话导航</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">智能笔记系统</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">效率工具集</button>
+                    </div>
+                </div>
+
+                <div class="category-card category-tech">
+                    <h3 class="category-title">技术探索</h3>
+                    <div class="idea-items">
+                        <button class="idea-item" onclick="handleIdeaClick()">浏览器插件开发</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">AI集成方案</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">用户体验优化</button>
+                    </div>
+                </div>
+
+                <div class="category-card category-business">
+                    <h3 class="category-title">商业模式</h3>
+                    <div class="idea-items">
+                        <button class="idea-item" onclick="handleIdeaClick()">Freemium模式</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">企业版服务</button>
+                        <button class="idea-item" onclick="handleIdeaClick()">平台合作</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3 class="analysis-title">🔍 核心分析框架</h3>
+                <div class="analysis-grid">
+                    <div class="analysis-item">
+                        <h4>用户痛点分析</h4>
+                        <ul>
+                            <li>• 长对话回溯困难</li>
+                            <li>• 信息查找效率低</li>
+                            <li>• 思路容易被打断</li>
+                        </ul>
+                    </div>
+                    <div class="analysis-item">
+                        <h4>解决方案设计</h4>
+                        <ul>
+                            <li>• 自动目录生成</li>
+                            <li>• 一键精准跳转</li>
+                            <li>• 无缝体验集成</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="energy-bar">
+                <div class="energy-info">
+                    <div>
+                        <div class="energy-label">创意能量槽</div>
+                        <div class="energy-progress">
+                            <div id="energy-fill" class="energy-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="energy-stats">
+                        <div class="total-ideas">总创意数: <span id="total-ideas">0</span></div>
+                        <div style="font-size: 0.75rem; opacity: 0.8;">持续增长中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let energy = 100;
+        let ideas = 0;
+
+        function updateStats() {
+            ideas += 1;
+            energy = Math.min(100, energy + 1);
+            
+            document.getElementById('ideas').textContent = ideas;
+            document.getElementById('energy').textContent = energy;
+            document.getElementById('total-ideas').textContent = ideas;
+            document.getElementById('energy-fill').style.width = energy + '%';
+            
+            // 更新按钮状态
+            const buttons = document.querySelectorAll('.idea-item');
+            buttons.forEach(button => {
+                button.disabled = energy < 10;
+            });
+        }
+
+        function handleIdeaClick() {
+            if (energy >= 10) {
+                energy -= 10;
+                ideas += 5;
+                
+                document.getElementById('ideas').textContent = ideas;
+                document.getElementById('energy').textContent = energy;
+                document.getElementById('total-ideas').textContent = ideas;
+                document.getElementById('energy-fill').style.width = energy + '%';
+                
+                showInspiration();
+                
+                // 更新按钮状态
+                const buttons = document.querySelectorAll('.idea-item');
+                buttons.forEach(button => {
+                    button.disabled = energy < 10;
+                });
+            }
+        }
+
+        function showInspiration() {
+            const popup = document.getElementById('inspiration-popup');
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 自动更新统计
+        setInterval(updateStats, 3000);
+    </script>
+</body>
+</html>

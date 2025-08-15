@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>开发工具库 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #4caf50, #00bcd4, #cddc39);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .back-button {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+        
+        .score-display {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .main-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .tool-card {
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            text-align: center;
+            color: #fff;
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        
+        .tool-card:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.25);
+        }
+        
+        .tool-card.selected {
+            background: rgba(255,255,255,0.3);
+            border-color: #feca57;
+            box-shadow: 0 0 20px rgba(255,255,0,0.5);
+            transform: scale(1.05);
+        }
+        
+        .tool-card.compared {
+            background: rgba(255,255,255,0.25);
+            border-color: #4caf50;
+            box-shadow: 0 0 20px rgba(0,255,0,0.3);
+        }
+        
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+        
+        .tool-name {
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tool-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .tool-category {
+            font-size: 0.8rem;
+            background: #feca57;
+            color: #4caf50;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .tool-proficiency {
+            font-size: 0.8rem;
+            background: #4caf50;
+            color: #fff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .tool-strength {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 0.75rem;
+        }
+        
+        .tool-points {
+            color: #feca57;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .check-mark {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #feca57;
+            color: #4caf50;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            animation: bounce 1s infinite;
+        }
+        
+        .analysis-section {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            animation: slideInFromBottom 0.3s ease-out;
+        }
+        
+        .analysis-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        
+        .analysis-content {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .analysis-card {
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .analysis-card.advantage {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: rgba(76, 175, 80, 0.3);
+        }
+        
+        .analysis-card.weakness {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: rgba(244, 67, 54, 0.3);
+        }
+        
+        .analysis-card.scenario {
+            background: rgba(33, 150, 243, 0.2);
+            border-color: rgba(33, 150, 243, 0.3);
+        }
+        
+        .analysis-card h4 {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+        
+        .analysis-card.advantage h4 { color: #4caf50; }
+        .analysis-card.weakness h4 { color: #f44336; }
+        .analysis-card.scenario h4 { color: #2196f3; }
+        
+        .analysis-card p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .comparison-section {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            animation: slideInFromTop 0.3s ease-out;
+        }
+        
+        .comparison-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        
+        .comparison-item {
+            margin-bottom: 1rem;
+        }
+        
+        .comparison-item h4 {
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comparison-bars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        
+        .comparison-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+        
+        .bar-container {
+            width: 100%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            height: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .bar-fill {
+            height: 8px;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .bar-flowith { background: #2196f3; }
+        .bar-v0 { background: #f44336; }
+        .bar-cursor { background: #9c27b0; }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #fff;
+        }
+        
+        .footer-quote {
+            text-align: center;
+        }
+        
+        .quote-content {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: inline-block;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .floating-decoration {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes slideInFromBottom {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInFromTop {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .header-content { flex-direction: column; gap: 1rem; }
+            .tools-grid { grid-template-columns: 1fr; }
+            .stats { flex-direction: column; align-items: center; }
+            .comparison-bars { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-decoration" style="top: 5rem; left: 2.5rem;">🔧</div>
+    <div class="floating-decoration" style="top: 10rem; right: 5rem;">⚙️</div>
+    <div class="floating-decoration" style="bottom: 5rem; left: 5rem; animation-duration: 6s;">🛠️</div>
+    <div class="floating-decoration" style="bottom: 10rem; right: 2.5rem; animation-delay: 2s;">💻</div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <a href="index.html" class="back-button">← 返回主页</a>
+                <div class="score-display">🛠️ 工具积分: <span id="score">0</span> | 技能点数: <span id="skillPoints">0</span></div>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h1 class="main-title">🛠️ 开发工具库</h1>
+            <div class="subtitle">
+                点击工具卡片进行对比分析，获得技能点数！
+            </div>
+        </div>
+
+        <div class="tools-grid">
+            <div class="tool-card" data-tool="flowith" data-points="90">
+                <span class="tool-icon">🌊</span>
+                <div class="tool-name">Flowith</div>
+                <div class="tool-tags">
+                    <span class="tool-category">创新设计</span>
+                    <span class="tool-proficiency">专家级</span>
+                </div>
+                <div class="tool-strength">多节点并行执行的Agent模式</div>
+                <div class="tool-points">+90 技能点</div>
+            </div>
+
+            <div class="tool-card" data-tool="v0" data-points="95">
+                <span class="tool-icon">⚡</span>
+                <div class="tool-name">v0</div>
+                <div class="tool-tags">
+                    <span class="tool-category">快速开发</span>
+                    <span class="tool-proficiency">大师级</span>
+                </div>
+                <div class="tool-strength">布局对称性、响应式适配稳定</div>
+                <div class="tool-points">+95 技能点</div>
+            </div>
+
+            <div class="tool-card" data-tool="cursor" data-points="85">
+                <span class="tool-icon">🎯</span>
+                <div class="tool-name">Cursor</div>
+                <div class="tool-tags">
+                    <span class="tool-category">精准开发</span>
+                    <span class="tool-proficiency">高级</span>
+                </div>
+                <div class="tool-strength">代码优先的还原度高</div>
+                <div class="tool-points">+85 技能点</div>
+            </div>
+        </div>
+
+        <div id="analysisSection" class="analysis-section" style="display: none;">
+            <h2 class="analysis-title" id="analysisTitle">工具详细分析</h2>
+            <div class="analysis-content" id="analysisContent">
+                <!-- Analysis content will be inserted here -->
+            </div>
+        </div>
+
+        <div id="comparisonSection" class="comparison-section" style="display: none;">
+            <h2 class="comparison-title">📊 多维度对比雷达图</h2>
+            <div id="comparisonContent">
+                <!-- Comparison content will be inserted here -->
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span>已对比: <strong id="comparedCount">0</strong>/3</span>
+            </div>
+            <div class="stat-item">
+                <span>当前选择: <strong id="currentTool">未选择</strong></span>
+            </div>
+        </div>
+
+        <div class="footer-quote">
+            <div class="quote-content">
+                <p>三款工具的分化，折射了「快速落地」与「个性表达」的永恒博弈 ⚖️</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let skillPoints = 0;
+        let selectedTool = null;
+        let comparedTools = [];
+
+        const toolData = {
+            flowith: {
+                name: 'Flowith',
+                advantage: '融合理论数据库优化方案，结合素材生成独特布局，配色交互新奇',
+                weakness: '初期学习成本较高，节点逻辑梳理存在困扰',
+                scenario: '适合打造个人品牌官网等注重独特性的场景'
+            },
+            v0: {
+                name: 'v0',
+                advantage: '标准美观，适合快速落地的企业官网，实时代码预览功能',
+                weakness: '创新性不足',
+                scenario: '适用于电商landing page等强调标准化与迭代速度的需求'
+            },
+            cursor: {
+                name: 'Cursor',
+                advantage: '代码精准度高，减少后期调试成本，上下文感知聊天功能',
+                weakness: '生成速度慢，单页面平均时间是v0的2-3倍',
+                scenario: '适合具备开发能力的用户，在技术博客等需要个性化功能的场景'
+            }
+        };
+
+        const comparisonData = [
+            { dimension: '创新性', flowith: 9, v0: 6, cursor: 7 },
+            { dimension: '稳定性', flowith: 7, v0: 9, cursor: 8 },
+            { dimension: '速度', flowith: 8, v0: 9, cursor: 5 },
+            { dimension: '还原度', flowith: 8, v0: 8, cursor: 9 },
+            { dimension: '学习成本', flowith: 3, v0: 8, cursor: 6 }
+        ];
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score').textContent = score;
+        }
+
+        function updateSkillPoints(points) {
+            skillPoints += points;
+            document.getElementById('skillPoints').textContent = skillPoints;
+        }
+
+        function updateStats() {
+            document.getElementById('comparedCount').textContent = comparedTools.length;
+            document.getElementById('currentTool').textContent = selectedTool ? toolData[selectedTool].name : '未选择';
+        }
+
+        function showAnalysis(toolId) {
+            const tool = toolData[toolId];
+            const analysisSection = document.getElementById('analysisSection');
+            const analysisTitle = document.getElementById('analysisTitle');
+            const analysisContent = document.getElementById('analysisContent');
+
+            analysisTitle.textContent = `${tool.name} 详细分析`;
+            analysisContent.innerHTML = `
+                <div class="analysis-card advantage">
+                    <h4>✅ 优势表现</h4>
+                    <p>${tool.advantage}</p>
+                </div>
+                <div class="analysis-card weakness">
+                    <h4>⚠️ 不足之处</h4>
+                    <p>${tool.weakness}</p>
+                </div>
+                <div class="analysis-card scenario">
+                    <h4>🎯 适用场景</h4>
+                    <p>${tool.scenario}</p>
+                </div>
+            `;
+
+            analysisSection.style.display = 'block';
+        }
+
+        function showComparison() {
+            if (comparedTools.length === 0) return;
+
+            const comparisonSection = document.getElementById('comparisonSection');
+            const comparisonContent = document.getElementById('comparisonContent');
+
+            let html = '';
+            comparisonData.forEach(item => {
+                html += `
+                    <div class="comparison-item">
+                        <h4>${item.dimension}</h4>
+                        <div class="comparison-bars">
+                            <div class="comparison-bar">
+                                <div class="bar-label">
+                                    <span>Flowith</span>
+                                    <span>${item.flowith}/10</span>
+                                </div>
+                                <div class="bar-container">
+                                    <div class="bar-fill bar-flowith" style="width: ${item.flowith * 10}%"></div>
+                                </div>
+                            </div>
+                            <div class="comparison-bar">
+                                <div class="bar-label">
+                                    <span>v0</span>
+                                    <span>${item.v0}/10</span>
+                                </div>
+                                <div class="bar-container">
+                                    <div class="bar-fill bar-v0" style="width: ${item.v0 * 10}%"></div>
+                                </div>
+                            </div>
+                            <div class="comparison-bar">
+                                <div class="bar-label">
+                                    <span>Cursor</span>
+                                    <span>${item.cursor}/10</span>
+                                </div>
+                                <div class="bar-container">
+                                    <div class="bar-fill bar-cursor" style="width: ${item.cursor * 10}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            comparisonContent.innerHTML = html;
+            comparisonSection.style.display = 'block';
+        }
+
+        // Add click handlers to tool cards
+        document.querySelectorAll('.tool-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const toolId = this.dataset.tool;
+                const points = parseInt(this.dataset.points);
+
+                // Update selected tool
+                document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedTool = toolId;
+
+                // Add to compared tools if not already there
+                if (!comparedTools.includes(toolId)) {
+                    comparedTools.push(toolId);
+                    this.classList.add('compared');
+                    this.innerHTML += '<div class="check-mark">✓</div>';
+                    
+                    updateScore(75);
+                    updateSkillPoints(points);
+                }
+
+                showAnalysis(toolId);
+                showComparison();
+                updateStats();
+            });
+        });
+    </script>
+</body>
+</html>

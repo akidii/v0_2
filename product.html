@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品展示厅 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6, #4f46e5);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #fde047;
+        }
+        
+        .title {
+            color: white;
+            text-align: center;
+        }
+        
+        .title-main {
+            font-size: 0.875rem;
+        }
+        
+        .title-sub {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .coins {
+            color: #fde047;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .main-title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .product-card {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.8), rgba(59, 130, 246, 0.8));
+            border: 4px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            color: white;
+            text-align: left;
+        }
+        
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .product-card.selected {
+            box-shadow: 0 0 0 4px #fde047;
+        }
+        
+        .product-name {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-description {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-in-progress {
+            background: #f59e0b;
+            color: black;
+        }
+        
+        .reward {
+            color: #fde047;
+            font-weight: bold;
+        }
+        
+        .prd-section {
+            background: rgba(79, 70, 229, 0.8);
+            border: 2px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .prd-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .prd-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .prd-item h4 {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+        
+        .prd-item p {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            color: white;
+        }
+        
+        .prd-item ul {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            color: white;
+            list-style: none;
+            padding: 0;
+        }
+        
+        .prd-item li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: #fde047;
+            color: black;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 4px solid black;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="title">
+            <div class="title-main">产品展示厅</div>
+            <div class="title-sub">PRODUCT SHOWCASE</div>
+        </div>
+        <div class="coins">💰 金币: <span id="coins">0</span></div>
+    </div>
+
+    <div id="reward-popup" class="reward-popup hidden">
+        <div>💰 +50 金币获得！</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="main-title">💡 揭示产品思维</h1>
+
+            <div class="products-grid">
+                <div class="product-card" onclick="handleProductClick(this, 50)">
+                    <div class="product-name">即刻导航 (Act-Nav)</div>
+                    <div class="product-description">AI对话导航插件，解决长对话回溯难题</div>
+                    <div class="product-footer">
+                        <span class="status-badge status-in-progress">开发中</span>
+                        <span class="reward">+50 💰</span>
+                    </div>
+                </div>
+
+                <div class="product-card" onclick="handleProductClick(this, 30)">
+                    <div class="product-name">AI对话辅助插件</div>
+                    <div class="product-description">提升AI对话效率的浏览器插件</div>
+                    <div class="product-footer">
+                        <span class="status-badge status-completed">已完成</span>
+                        <span class="reward">+30 💰</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prd-section">
+                <h3 class="prd-title">产品需求文档 (PRD)</h3>
+                
+                <div class="prd-item">
+                    <h4>🎯 产品愿景</h4>
+                    <p>成为AI重度用户不可或缺的对话导航工具，将线性的AI对话流转化为结构化的知识索引，最大化人机协作效率。</p>
+                </div>
+
+                <div class="prd-item">
+                    <h4>👥 目标用户</h4>
+                    <p>28岁的市场研究分析师，每日高强度使用AI进行深度"对话式研究"，对话轮次常超过100轮。</p>
+                </div>
+
+                <div class="prd-item">
+                    <h4>💡 核心功能</h4>
+                    <ul>
+                        <li>• 自动注入与激活</li>
+                        <li>• 实时目录生成</li>
+                        <li>• 锚点定位与平滑跳转</li>
+                        <li>• 界面可收缩</li>
+                        <li>• 深浅模式自适应</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let coins = 0;
+        let selectedProducts = new Set();
+
+        function updateCoins() {
+            coins += 2;
+            document.getElementById('coins').textContent = coins;
+        }
+
+        function handleProductClick(element, reward) {
+            const productId = element.querySelector('.product-name').textContent;
+            
+            if (!selectedProducts.has(productId)) {
+                selectedProducts.add(productId);
+                element.classList.add('selected');
+                coins += reward;
+                document.getElementById('coins').textContent = coins;
+                showReward();
+            }
+        }
+
+        function showReward() {
+            const popup = document.getElementById('reward-popup');
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 自动增加金币
+        setInterval(updateCoins, 1500);
+    </script>
+</body>
+</html>

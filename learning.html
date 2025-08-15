@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习系统 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #fde047;
+        }
+        
+        .title {
+            color: white;
+            text-align: center;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .stat {
+            font-weight: bold;
+        }
+        
+        .knowledge-stat {
+            color: #93c5fd;
+        }
+        
+        .completed-stat {
+            color: #86efac;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .main-title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8));
+            border: 4px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .section-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .section-card.expanded {
+            box-shadow: 0 0 0 4px #fde047;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .section-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .section-icon {
+            font-size: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+        }
+        
+        .section-points {
+            background: #fde047;
+            color: black;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .section-content {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 1rem;
+        }
+        
+        .content-title {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        .content-points {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .content-point {
+            color: white;
+            font-size: 0.75rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .achievement-section {
+            background: linear-gradient(to right, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8));
+            border: 2px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .achievement-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .achievement-text {
+            color: white;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .achievement-goal {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #fde047;
+            color: black;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            border: 2px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-card-1 {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.8), rgba(124, 58, 237, 0.8));
+        }
+        
+        .stat-card-2 {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.8), rgba(236, 72, 153, 0.8));
+        }
+        
+        .stat-card-3 {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.8), rgba(79, 70, 229, 0.8));
+        }
+        
+        .stat-card-4 {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.8), rgba(251, 146, 60, 0.8));
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .stat-label {
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        .levelup-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: #fde047;
+            color: black;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 4px solid black;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            font-weight: bold;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="title">
+            <div>学习系统</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">KNOWLEDGE BASE</div>
+        </div>
+        <div class="stats">
+            <div class="stat knowledge-stat">📚 知识: <span id="knowledge">0</span></div>
+            <div class="stat completed-stat">✅ 完成: <span id="completed">0</span></div>
+        </div>
+    </div>
+
+    <div id="levelup-popup" class="levelup-popup hidden">
+        <div>📚 知识解锁！+<span id="popup-points">0</span> 学习点</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="main-title">📚 学习总结</h1>
+
+            <div class="sections-grid">
+                <div class="section-card" onclick="handleSectionClick(0, 100)">
+                    <div class="section-header">
+                        <div class="section-info">
+                            <span class="section-icon">🎓</span>
+                            <h3 class="section-title">AI产品经理培训核心收获</h3>
+                        </div>
+                        <span class="section-points">+100</span>
+                    </div>
+                    <div id="content-0" class="section-content hidden">
+                        <h4 class="content-title">核心要点:</h4>
+                        <div class="content-points">
+                            <div class="content-point">• AI产品设计的核心逻辑：利用技术解决传统场景中的效率问题或体验痛点</div>
+                            <div class="content-point">• 产品定位的关键：精准击中用户未被满足的核心需求，而非功能堆砌</div>
+                            <div class="content-point">• MVP开发思路：聚焦核心功能，用最低成本验证价值，再逐步迭代优化</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card" onclick="handleSectionClick(1, 80)">
+                    <div class="section-header">
+                        <div class="section-info">
+                            <span class="section-icon">🚀</span>
+                            <h3 class="section-title">即刻导航项目实践心得</h3>
+                        </div>
+                        <span class="section-points">+80</span>
+                    </div>
+                    <div id="content-1" class="section-content hidden">
+                        <h4 class="content-title">核心要点:</h4>
+                        <div class="content-points">
+                            <div class="content-point">• 产品定位与差异化思考：不做全能工具箱，只聚焦长对话导航这一细分场景</div>
+                            <div class="content-point">• PRD撰写的挑战：将模糊的想法转化为具体、可执行的功能规格</div>
+                            <div class="content-point">• 用户体验的精细化打磨：通过持续的用户反馈闭环来挖掘用户期待</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card" onclick="handleSectionClick(2, 60)">
+                    <div class="section-header">
+                        <div class="section-info">
+                            <span class="section-icon">⚙️</span>
+                            <h3 class="section-title">跨平台适配技术挑战</h3>
+                        </div>
+                        <span class="section-points">+60</span>
+                    </div>
+                    <div id="content-2" class="section-content hidden">
+                        <h4 class="content-title">核心要点:</h4>
+                        <div class="content-points">
+                            <div class="content-point">• 不同AI平台DOM结构差异导致的兼容性问题</div>
+                            <div class="content-point">• 采用平台配置化方案：动态选择器适配不同平台</div>
+                            <div class="content-point">• 技术细节决定产品体验：微小的DOM差异可能导致用户信任度崩塌</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card" onclick="handleSectionClick(3, 70)">
+                    <div class="section-header">
+                        <div class="section-info">
+                            <span class="section-icon">🎯</span>
+                            <h3 class="section-title">用户定位的反思与调整</h3>
+                        </div>
+                        <span class="section-points">+70</span>
+                    </div>
+                    <div id="content-3" class="section-content hidden">
+                        <h4 class="content-title">核心要点:</h4>
+                        <div class="content-points">
+                            <div class="content-point">• 避免用户群体定位过于宽泛，导致需求模糊、重点分散</div>
+                            <div class="content-point">• 精准的用户定位是后续功能设计和体验优化的前提</div>
+                            <div class="content-point">• 只有真正走进目标用户的工作场景，才能设计出贴合需求的产品</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="achievement-section">
+                <h3 class="achievement-title">🏆 学习成就</h3>
+                <div class="achievement-text">
+                    通过AI产品经理培训和项目实践，我不仅掌握了产品设计的基本方法和工具，
+                    更深刻体会到产品经理的核心能力——在复杂的信息中提炼关键问题，
+                    在多元的需求中找到平衡点，在有限的资源中实现最大价值。
+                </div>
+                <div class="achievement-goal">
+                    🎯 未来目标：继续探索AI产品的更多可能性，始终以用户需求为核心！
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-card-1">
+                    <div class="stat-value" id="completed-sections">0</div>
+                    <div class="stat-label">已完成章节</div>
+                </div>
+                <div class="stat-card stat-card-2">
+                    <div class="stat-value" id="knowledge-points">0</div>
+                    <div class="stat-label">知识点数</div>
+                </div>
+                <div class="stat-card stat-card-3">
+                    <div class="stat-value" id="progress-percent">0%</div>
+                    <div class="stat-label">完成进度</div>
+                </div>
+                <div class="stat-card stat-card-4">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">总章节数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let knowledgePoints = 0;
+        let completedSections = 0;
+        let expandedSection = null;
+        let clickedSections = new Set();
+
+        const sectionPoints = [100, 80, 60, 70];
+
+        function updateStats() {
+            knowledgePoints += 2;
+            document.getElementById('knowledge').textContent = knowledgePoints;
+            document.getElementById('knowledge-points').textContent = knowledgePoints;
+        }
+
+        function handleSectionClick(index, points) {
+            const content = document.getElementById(`content-${index}`);
+            const card = content.parentElement;
+            
+            if (expandedSection === index) {
+                // 收起当前展开的内容
+                content.classList.add('hidden');
+                card.classList.remove('expanded');
+                expandedSection = null;
+            } else {
+                // 收起之前展开的内容
+                if (expandedSection !== null) {
+                    document.getElementById(`content-${expandedSection}`).classList.add('hidden');
+                    document.getElementById(`content-${expandedSection}`).parentElement.classList.remove('expanded');
+                }
+                
+                // 展开新内容
+                content.classList.remove('hidden');
+                card.classList.add('expanded');
+                expandedSection = index;
+                
+                // 如果是第一次点击这个章节，增加积分
+                if (!clickedSections.has(index)) {
+                    clickedSections.add(index);
+                    knowledgePoints += points;
+                    completedSections += 1;
+                    
+                    document.getElementById('knowledge').textContent = knowledgePoints;
+                    document.getElementById('completed').textContent = completedSections;
+                    document.getElementById('completed-sections').textContent = completedSections;
+                    document.getElementById('knowledge-points').textContent = knowledgePoints;
+                    document.getElementById('progress-percent').textContent = Math.floor((completedSections / 4) * 100) + '%';
+                    
+                    showLevelUp(points);
+                }
+            }
+        }
+
+        function showLevelUp(points) {
+            const popup = document.getElementById('levelup-popup');
+            document.getElementById('popup-points').textContent = points;
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 自动更新知识点数
+        setInterval(updateStats, 2500);
+    </script>
+</body>
+</html>

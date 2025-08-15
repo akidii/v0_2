@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人能力地图 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .pixel-bg {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.2) 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .pixel-shadow {
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3), 8px 8px 0px rgba(0,0,0,0.1);
+        }
+        
+        .pixel-hover:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.3), 10px 10px 0px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .score-display {
+            display: inline-block;
+            background: #333;
+            color: #feca57;
+            padding: 0.5rem 2rem;
+            margin-bottom: 1rem;
+            border: 4px solid #fff;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .main-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: #fff;
+            background: rgba(0,0,0,0.6);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: inline-block;
+            border: 2px solid #fff;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+        
+        .puzzle-piece {
+            background: rgba(255,255,255,0.9);
+            border: 4px solid #333;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .puzzle-piece:hover {
+            background: rgba(255,255,255,1);
+            transform: scale(1.05);
+        }
+        
+        .puzzle-piece.completed {
+            background: #feca57;
+            color: #333;
+            border-color: #ff6b6b;
+        }
+        
+        .puzzle-piece .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+        
+        .puzzle-piece .title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .puzzle-piece .description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .check-mark {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff6b6b;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 2px solid #fff;
+            animation: bounce 1s infinite;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.9);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid #333;
+            color: #333;
+        }
+        
+        .footer {
+            text-align: center;
+        }
+        
+        .footer-content {
+            background: rgba(255,255,255,0.9);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            display: inline-block;
+            border: 2px solid #333;
+            color: #333;
+        }
+        
+        .floating-decoration {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: #fff;
+            padding: 2rem;
+            max-width: 500px;
+            margin: 1rem;
+            text-align: center;
+            border: 4px solid #333;
+            border-radius: 8px;
+        }
+        
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 1s infinite;
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-text {
+            color: #333;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .modal-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #feca57;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-button {
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+        
+        .modal-button:hover {
+            background: #ff5252;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .game-grid { grid-template-columns: 1fr; }
+            .stats { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body class="pixel-bg">
+    <div class="floating-decoration" style="top: 10%; left: 5%;">🎮</div>
+    <div class="floating-decoration" style="top: 20%; right: 10%;">⭐</div>
+    <div class="floating-decoration" style="bottom: 20%; left: 10%;">🚀</div>
+    <div class="floating-decoration" style="bottom: 30%; right: 5%;">💎</div>
+
+    <div class="container">
+        <header class="header">
+            <div class="score-display pixel-shadow">
+                <span>SCORE: <span id="score">0</span></span>
+            </div>
+            <h1 class="main-title">个人能力地图</h1>
+            <p class="subtitle pixel-shadow">
+                🎮 点击九宫格，探索我的能力世界 🎮
+            </p>
+        </header>
+
+        <main>
+            <div class="game-grid">
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="0" data-page="execution.html">
+                    <span class="icon">🚀</span>
+                    <div class="title">解锁执行力</div>
+                    <div class="description">高效执行，使命必达</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="1" data-page="product.html">
+                    <span class="icon">💡</span>
+                    <div class="title">揭示产品思维</div>
+                    <div class="description">用户导向，价值创造</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="2" data-page="analysis.html">
+                    <span class="icon">🔍</span>
+                    <div class="title">洞察分析能力</div>
+                    <div class="description">数据驱动，深度思考</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="3" data-page="tools.html">
+                    <span class="icon">🛠️</span>
+                    <div class="title">掌握工具应用</div>
+                    <div class="description">技术赋能，效率提升</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="4" data-page="ideas.html">
+                    <span class="icon">💭</span>
+                    <div class="title">捕捉想法碎片</div>
+                    <div class="description">创意无限，灵感迸发</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="5" data-page="learning.html">
+                    <span class="icon">📚</span>
+                    <div class="title">沉淀学习心得</div>
+                    <div class="description">持续成长，知识积累</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="6" data-page="about.html">
+                    <span class="icon">👤</span>
+                    <div class="title">关于我</div>
+                    <div class="description">个人介绍，成长历程</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="7" data-page="projects.html">
+                    <span class="icon">🎯</span>
+                    <div class="title">项目作品</div>
+                    <div class="description">作品展示，技术实践</div>
+                </div>
+                
+                <div class="puzzle-piece pixel-shadow pixel-hover" data-id="8" data-page="contact.html">
+                    <span class="icon">📧</span>
+                    <div class="title">联系方式</div>
+                    <div class="description">沟通交流，合作共赢</div>
+                </div>
+            </div>
+        </main>
+
+        <div class="stats">
+            <div class="stat-item pixel-shadow">
+                <span>已完成: <strong id="completed">0</strong>/9</span>
+            </div>
+            <div class="stat-item pixel-shadow">
+                <span>进度: <strong id="progress">0</strong>%</span>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-content pixel-shadow">
+                <p>© 2024 个人能力地图 • 探索无限可能 🌟</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Completion Modal -->
+    <div id="completionModal" class="modal">
+        <div class="modal-content pixel-shadow">
+            <div class="modal-icon">🎉</div>
+            <h2 class="modal-title">恭喜通关！</h2>
+            <p class="modal-text">
+                你已经全面探索了我的个人能力地图！<br>
+                每个拼图块都代表着我能力的一个维度，<br>
+                感谢你的耐心探索，希望我们能有机会深入交流！
+            </p>
+            <div class="modal-score">最终得分: <span id="finalScore">0</span></div>
+            <button class="modal-button pixel-shadow" onclick="closeModal()">继续探索 🎮</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let completedPieces = [];
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score').textContent = score;
+        }
+
+        function updateStats() {
+            const completed = completedPieces.length;
+            document.getElementById('completed').textContent = completed;
+            document.getElementById('progress').textContent = Math.round((completed / 9) * 100);
+        }
+
+        function showCompletionModal() {
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('completionModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('completionModal').style.display = 'none';
+        }
+
+        // Add click handlers to puzzle pieces
+        document.querySelectorAll('.puzzle-piece').forEach(piece => {
+            piece.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const page = this.dataset.page;
+                
+                if (!completedPieces.includes(id)) {
+                    // Mark as completed
+                    this.classList.add('completed');
+                    this.innerHTML += '<div class="check-mark">✓</div>';
+                    
+                    completedPieces.push(id);
+                    updateScore(100);
+                    updateStats();
+                    
+                    // Check if all completed
+                    if (completedPieces.length === 9) {
+                        setTimeout(showCompletionModal, 500);
+                    }
+                }
+                
+                // Navigate to page
+                if (page) {
+                    setTimeout(() => {
+                        window.location.href = page;
+                    }, 200);
+                }
+            });
+        });
+
+        // Add floating animation to decorations
+        document.querySelectorAll('.floating-decoration').forEach((decoration, index) => {
+            decoration.style.animationDelay = `${index * 0.5}s`;
+        });
+    </script>
+</body>
+</html>

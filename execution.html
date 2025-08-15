@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>执行力系统 - 像素游戏风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #f97316, #ef4444, #ec4899);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .header {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #fde047;
+        }
+        
+        .title {
+            color: white;
+            text-align: center;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .stat {
+            font-weight: bold;
+        }
+        
+        .power-stat {
+            color: #fde047;
+        }
+        
+        .completed-stat {
+            color: #86efac;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding-top: 6rem;
+        }
+        
+        .main-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 4px solid white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .main-title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        .phases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .phase-card {
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.8), rgba(239, 68, 68, 0.8));
+            border: 4px solid white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .phase-card:hover:not(.disabled) {
+            transform: scale(1.05);
+        }
+        
+        .phase-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .phase-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .status-completed {
+            background: #10b981;
+        }
+        
+        .status-in-progress {
+            background: #f59e0b;
+        }
+        
+        .status-pending {
+            background: #6b7280;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 9999px;
+            height: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(to right, #fde047, #f97316);
+            height: 1rem;
+            border-radius: 9999px;
+            transition: width 0.5s;
+        }
+        
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .task-item {
+            font-size: 0.875rem;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: 1px solid;
+        }
+        
+        .task-completed {
+            background: rgba(5, 150, 105, 0.4);
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .task-pending {
+            background: rgba(107, 114, 128, 0.4);
+            border-color: #6b7280;
+            color: #d1d5db;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            border: 2px solid white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        
+        .stat-card-1 {
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.8), rgba(239, 68, 68, 0.8));
+        }
+        
+        .stat-card-2 {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.8), rgba(236, 72, 153, 0.8));
+        }
+        
+        .stat-card-3 {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.8), rgba(234, 88, 12, 0.8));
+        }
+        
+        .stat-card-4 {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.8), rgba(234, 88, 12, 0.8));
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .stat-label {
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        .power-section {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #fde047;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .power-info {
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .power-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .power-label {
+            font-weight: bold;
+        }
+        
+        .power-value {
+            color: #fde047;
+        }
+        
+        .power-bar {
+            width: 100%;
+            background: #374151;
+            border-radius: 9999px;
+            height: 1.5rem;
+        }
+        
+        .power-fill {
+            height: 1.5rem;
+            border-radius: 9999px;
+            transition: all 0.5s;
+        }
+        
+        .power-status {
+            text-align: center;
+            color: white;
+            font-size: 0.875rem;
+            opacity: 0.8;
+            margin-top: 1rem;
+        }
+        
+        .success-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: #fde047;
+            color: black;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 4px solid black;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">← 返回主页</a>
+        <div class="title">
+            <div>执行力系统</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">EXECUTION ENGINE</div>
+        </div>
+        <div class="stats">
+            <div class="stat power-stat">⚡ 执行力: <span id="power">100</span>%</div>
+            <div class="stat completed-stat">✅ 完成: <span id="completed">0</span></div>
+        </div>
+    </div>
+
+    <div id="success-popup" class="success-popup hidden">
+        <div>⚡ 任务推进！+5 完成度</div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="main-title">⚡ 执行力展示</h1>
+
+            <div class="phases-grid">
+                <div class="phase-card" onclick="handlePhaseClick(0)">
+                    <div class="phase-header">
+                        <h3 class="phase-title">规划阶段</h3>
+                        <span class="status-badge status-completed">已完成</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                    <div class="tasks-list">
+                        <div class="task-item task-completed">✅ 需求分析</div>
+                        <div class="task-item task-completed">✅ 技术选型</div>
+                        <div class="task-item task-completed">✅ 架构设计</div>
+                    </div>
+                </div>
+
+                <div class="phase-card" onclick="handlePhaseClick(1)">
+                    <div class="phase-header">
+                        <h3 class="phase-title">开发阶段</h3>
+                        <span class="status-badge status-in-progress">进行中</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <div class="tasks-list">
+                        <div class="task-item task-completed">✅ 前端开发</div>
+                        <div class="task-item task-completed">✅ 后端API</div>
+                        <div class="task-item task-pending">⏳ 数据库设计</div>
+                    </div>
+                </div>
+
+                <div class="phase-card" onclick="handlePhaseClick(2)">
+                    <div class="phase-header">
+                        <h3 class="phase-title">测试阶段</h3>
+                        <span class="status-badge status-pending">待开始</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%"></div>
+                    </div>
+                    <div class="tasks-list">
+                        <div class="task-item task-pending">⏳ 单元测试</div>
+                        <div class="task-item task-pending">⏳ 集成测试</div>
+                        <div class="task-item task-pending">⏳ 用户测试</div>
+                    </div>
+                </div>
+
+                <div class="phase-card" onclick="handlePhaseClick(3)">
+                    <div class="phase-header">
+                        <h3 class="phase-title">部署阶段</h3>
+                        <span class="status-badge status-pending">待开始</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="tasks-list">
+                        <div class="task-item task-pending">⏳ 环境配置</div>
+                        <div class="task-item task-pending">⏳ 上线部署</div>
+                        <div class="task-item task-pending">⏳ 监控告警</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-card-1">
+                    <div class="stat-value" id="completed-phases">1</div>
+                    <div class="stat-label">已完成阶段</div>
+                </div>
+                <div class="stat-card stat-card-2">
+                    <div class="stat-value" id="in-progress-phases">1</div>
+                    <div class="stat-label">进行中阶段</div>
+                </div>
+                <div class="stat-card stat-card-3">
+                    <div class="stat-value" id="overall-progress">51%</div>
+                    <div class="stat-label">总体进度</div>
+                </div>
+                <div class="stat-card stat-card-4">
+                    <div class="stat-value" id="task-completed">0</div>
+                    <div class="stat-label">任务完成数</div>
+                </div>
+            </div>
+
+            <div class="power-section">
+                <div class="power-info">
+                    <div class="power-header">
+                        <span class="power-label">执行力能量</span>
+                        <span class="power-value"><span id="power-display">100</span>% / 100%</span>
+                    </div>
+                    <div class="power-bar">
+                        <div id="power-fill" class="power-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="power-status" id="power-status">🔥 执行力充沛！</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let power = 100;
+        let completed = 0;
+
+        function updateStats() {
+            completed += 1;
+            power = Math.max(0, power - 1);
+            
+            document.getElementById('power').textContent = power;
+            document.getElementById('completed').textContent = completed;
+            document.getElementById('power-display').textContent = power;
+            document.getElementById('task-completed').textContent = completed;
+            
+            // 更新执行力条
+            const powerFill = document.getElementById('power-fill');
+            powerFill.style.width = power + '%';
+            
+            // 更新执行力条颜色和状态
+            const powerStatus = document.getElementById('power-status');
+            if (power > 60) {
+                powerFill.className = 'power-fill';
+                powerFill.style.background = 'linear-gradient(to right, #34d399, #3b82f6)';
+                powerStatus.textContent = '🔥 执行力充沛！';
+            } else if (power > 30) {
+                powerFill.style.background = 'linear-gradient(to right, #fde047, #f97316)';
+                powerStatus.textContent = '⚡ 执行力中等';
+            } else {
+                powerFill.style.background = 'linear-gradient(to right, #ef4444, #ec4899)';
+                powerStatus.textContent = '🔋 需要休息恢复';
+            }
+            
+            // 更新按钮状态
+            const cards = document.querySelectorAll('.phase-card');
+            cards.forEach(card => {
+                if (power < 20) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+            });
+        }
+
+        function handlePhaseClick(phaseIndex) {
+            if (power >= 20) {
+                power -= 20;
+                completed += 5;
+                
+                document.getElementById('power').textContent = power;
+                document.getElementById('completed').textContent = completed;
+                document.getElementById('power-display').textContent = power;
+                document.getElementById('task-completed').textContent = completed;
+                
+                // 更新执行力条
+                const powerFill = document.getElementById('power-fill');
+                powerFill.style.width = power + '%';
+                
+                // 更新执行力条颜色和状态
+                const powerStatus = document.getElementById('power-status');
+                if (power > 60) {
+                    powerFill.style.background = 'linear-gradient(to right, #34d399, #3b82f6)';
+                    powerStatus.textContent = '🔥 执行力充沛！';
+                } else if (power > 30) {
+                    powerFill.style.background = 'linear-gradient(to right, #fde047, #f97316)';
+                    powerStatus.textContent = '⚡ 执行力中等';
+                } else {
+                    powerFill.style.background = 'linear-gradient(to right, #ef4444, #ec4899)';
+                    powerStatus.textContent = '🔋 需要休息恢复';
+                }
+                
+                showSuccess();
+                
+                // 更新按钮状态
+                const cards = document.querySelectorAll('.phase-card');
+                cards.forEach(card => {
+                    if (power < 20) {
+                        card.classList.add('disabled');
+                    } else {
+                        card.classList.remove('disabled');
+                    }
+                });
+            }
+        }
+
+        function showSuccess() {
+            const popup = document.getElementById('success-popup');
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 自动更新统计
+        setInterval(updateStats, 2000);
+    </script>
+</body>
+</html>
